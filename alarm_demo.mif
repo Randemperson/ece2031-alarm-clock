@@ -5,64 +5,54 @@ ADDRESS_RADIX=HEX;
 DATA_RADIX=HEX;
 
 CONTENT BEGIN
-0000: 1800; --     LOADI  0
-0001: 9801; --     OUT    LEDs
-0002: 082E; --     LOAD   Time0659
-0003: 9870; --     OUT    AC_Time
-0004: 082F; --     LOAD   Time0700
-0005: 9874; --     OUT    AC_Alarm1
-0006: 1800; --     LOADI  0
-0007: 9875; --     OUT    AC_Alarm1Sec
-0008: 0835; --     LOAD   SetEnA1
-0009: 9873; --     OUT    AC_AlarmSet
-000A: 0830; --     LOAD   GEnFast
-000B: 9872; --     OUT    AC_GCtrl
-000C: 9070; --     IN     AC_Time
-000D: 9804; --     OUT    Hex0
-000E: 9071; --     IN     AC_Sec
-000F: 9805; --     OUT    Hex1
-0010: 9072; --     IN     AC_GCtrl
-0011: 3833; --     AND    GAnyRinging
-0012: 700C; --     JZERO  Poll
-0013: 0838; --     LOAD   AllLEDs
-0014: 9801; --     OUT    LEDs
-0015: 9070; --     IN     AC_Time
-0016: 9804; --     OUT    Hex0
-0017: 9071; --     IN     AC_Sec
-0018: 9805; --     OUT    Hex1
+0000: 0823; --     LOAD   Time0659
+0001: 9870; --     OUT    AC_Time          ; also resets seconds to 00
+0002: 0824; --     LOAD   Time0700
+0003: 9874; --     OUT    AC_Alarm1        ; alarm 1 hours/minutes
+0004: 1800; --     LOADI  0
+0005: 9875; --     OUT    AC_Alarm1Sec     ; alarm 1 seconds = 00
+0006: 082A; --     LOAD   SetEnA1
+0007: 9873; --     OUT    AC_AlarmSet      ; enable alarm 1 (all other alarms off)
+0008: 0825; --     LOAD   GEnFast
+0009: 9872; --     OUT    AC_GCtrl         ; global enable + fast mode
+000A: 9070; --     IN     AC_Time
+000B: 5008; -- 	SHIFT  8
+000C: 382F; -- 	AND    MinuteMask
+000D: 1030; -- 	STORE  MinuteSec
+000E: 9071; -- 	IN 	   AC_Sec
+000F: 2030; -- 	ADD    MinuteSec
+0010: 9804; --     OUT    Hex0
+0011: 9070; --     IN     AC_Time
+0012: 5018; -- 	SHIFT  -8
+0013: 9805; --     OUT    Hex1
+0014: 9072; --     IN     AC_GCtrl         ; read side of Global Control has ANY_RINGING
+0015: 3828; --     AND    GAnyRinging
+0016: 700A; --     JZERO  Poll
+0017: 082D; --     LOAD   AllLEDs
+0018: 9801; --     OUT    LEDs
 0019: 9000; --     IN     Switches
-001A: 3839; --     AND    SwitchMask
-001B: 7815; --     JNZ    WaitRelease
-001C: 9070; --     IN     AC_Time
-001D: 9804; --     OUT    Hex0
-001E: 9071; --     IN     AC_Sec
-001F: 9805; --     OUT    Hex1
-0020: 9000; --     IN     Switches
-0021: 3839; --     AND    SwitchMask
-0022: 701C; --     JZERO  WaitForSwitch
-0023: 9073; --     IN     AC_AlarmSet
-0024: 3837; --     AND    EnMask
-0025: 4036; --     OR     ResetA1
-0026: 9873; --     OUT    AC_AlarmSet
-0027: 1800; --     LOADI  0
-0028: 9801; --     OUT    LEDs
-0029: 9070; --     IN     AC_Time
-002A: 9804; --     OUT    Hex0
-002B: 9071; --     IN     AC_Sec
-002C: 9805; --     OUT    Hex1
-002D: 5829; --     JUMP   Done
-002E: 0659; -- Time0659:       DW &amp;H0659
-002F: 0700; -- Time0700:       DW &amp;H0700
-0030: 0005; -- GEnFast:        DW &amp;B0101
-0031: 0007; -- GResetKeep:     DW &amp;B0111
-0032: 000D; -- GClearKeep:     DW &amp;B1101
-0033: 0002; -- GAnyRinging:    DW &amp;B0010
-0034: 0008; -- GError:         DW &amp;B1000
-0035: 0001; -- SetEnA1:        DW &amp;H0001
-0036: 0002; -- ResetA1:        DW &amp;H0002
-0037: 0555; -- EnMask:         DW &amp;H0555
-0038: 03FF; -- AllLEDs:        DW &amp;B1111111111
-0039: 0001; -- SwitchMask:     DW &amp;H0001
-[003A..07FF] : 0000; -- [empty memory]
+001A: 382E; --     AND    SwitchMask
+001B: 7019; --     JZERO  WaitForSwitch
+001C: 9073; --     IN     AC_AlarmSet
+001D: 382C; --     AND    EnMask
+001E: 402B; --     OR     ResetA1
+001F: 9873; --     OUT    AC_AlarmSet
+0020: 1800; --     LOADI  0
+0021: 9801; --     OUT    LEDs
+0022: 5822; --     JUMP   Done
+0023: 0659; -- Time0659:    DW &H0659
+0024: 0700; -- Time0700:    DW &H0700
+0025: 0005; -- GEnFast:     DW &B0101
+0026: 0007; -- GResetKeep:  DW &B0111
+0027: 000D; -- GClearKeep:  DW &B1101
+0028: 0002; -- GAnyRinging: DW &B0010
+0029: 0008; -- GError:      DW &B1000
+002A: 0001; -- SetEnA1:     DW &H0001
+002B: 0002; -- ResetA1:     DW &H0002
+002C: 0555; -- EnMask:      DW &H0555      ; all six EN bits
+002D: 03FF; -- AllLEDs:     DW &B1111111111
+002E: 0001; -- SwitchMask:  DW &H0001
+002F: FF00; -- MinuteMask:  DW &HFF00
+0030: 0000; -- MinuteSec:   DW &H0000
+[0031..07FF] : 0000; -- [empty memory]
 END;
-
