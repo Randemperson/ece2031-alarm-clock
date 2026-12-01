@@ -1,0 +1,50 @@
+WIDTH=16;
+DEPTH=2048;
+
+ADDRESS_RADIX=HEX;
+DATA_RADIX=HEX;
+
+CONTENT BEGIN
+0000: 081D; --     LOAD   Time0659
+0001: 9870; --     OUT    AC_Time          ; also resets seconds to 00
+0002: 081E; --     LOAD   Time0700
+0003: 9874; --     OUT    AC_Alarm1        ; alarm 1 hours/minutes
+0004: 1800; --     LOADI  0
+0005: 9875; --     OUT    AC_Alarm1Sec     ; alarm 1 seconds = 00
+0006: 0824; --     LOAD   SetEnA1
+0007: 9873; --     OUT    AC_AlarmSet      ; enable alarm 1 (all other alarms off)
+0008: 081F; --     LOAD   GEnFast
+0009: 9872; --     OUT    AC_GCtrl         ; global enable + fast mode
+000A: 9070; --     IN     AC_Time
+000B: 9804; --     OUT    Hex0
+000C: 9071; --     IN     AC_Sec
+000D: 9805; --     OUT    Hex1
+000E: 9072; --     IN     AC_GCtrl         ; read side of Global Control has ANY_RINGING
+000F: 3822; --     AND    GAnyRinging
+0010: 700A; --     JZERO  Poll
+0011: 0827; --     LOAD   AllLEDs
+0012: 9801; --     OUT    LEDs
+0013: 9000; --     IN     Switches
+0014: 3828; --     AND    SwitchMask
+0015: 7013; --     JZERO  WaitForSwitch
+0016: 9073; --     IN     AC_AlarmSet
+0017: 3826; --     AND    EnMask
+0018: 4025; --     OR     ResetA1
+0019: 9873; --     OUT    AC_AlarmSet
+001A: 1800; --     LOADI  0
+001B: 9801; --     OUT    LEDs
+001C: 581C; --     JUMP   Done
+001D: 0659; -- Time0659:    DW &H0659
+001E: 0700; -- Time0700:    DW &H0700
+001F: 0005; -- GEnFast:     DW &B0101
+0020: 0007; -- GResetKeep:  DW &B0111
+0021: 000D; -- GClearKeep:  DW &B1101
+0022: 0002; -- GAnyRinging: DW &B0010
+0023: 0008; -- GError:      DW &B1000
+0024: 0001; -- SetEnA1:     DW &H0001
+0025: 0002; -- ResetA1:     DW &H0002
+0026: 0555; -- EnMask:      DW &H0555      ; all six EN bits
+0027: 03FF; -- AllLEDs:     DW &B1111111111
+0028: 0001; -- SwitchMask:  DW &H0001
+[0029..07FF] : 0000; -- [empty memory]
+END;
