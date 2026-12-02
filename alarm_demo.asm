@@ -29,7 +29,7 @@ Start:
 	LOAD   Time0800
     OUT    AC_Alarm6        ; alarm 1 hours/minutes
 
-    LOAD   SetEnA1
+    LOAD   EnMask
     OUT    AC_AlarmSet      ; enable alarm 1 (all other alarms off)
 
 	IN     Switches
@@ -141,7 +141,7 @@ WaitForSwitch:
     ; down to the EN bits first or every ringing alarm would be reset.
     IN     AC_AlarmSet
     AND    EnMask
-    OR     ResetA1
+    OR     ResetAll
     OUT    AC_AlarmSet
 
     LOADI  0
@@ -168,8 +168,7 @@ GError:      DW &B1000
 
 ; ALARM SETTINGS (0x073): alarm n uses bit 2(n-1) for EN and bit 2(n-1)+1
 ; for RESET (write) / RINGING (read). All EN bits are levels.
-SetEnA1:     DW &H0001
-ResetA1:     DW &H0002
+ResetAll:     DW &H0AAA
 EnMask:      DW &H0555      ; all six EN bits
 
 LED0:     DW &B0000000001
