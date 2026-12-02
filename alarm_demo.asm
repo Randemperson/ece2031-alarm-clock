@@ -34,6 +34,7 @@ Start:
 
 	IN     Switches
 	AND    Switch9Mask
+	LOAD   GEn
 	JZERO  Poll
     LOAD   GEnFast
     OUT    AC_GCtrl         ; global enable + fast mode
@@ -157,7 +158,8 @@ Time0800:    DW &H0800
 
 ; GLOBAL CONTROL (0x072) write: bit 0 EN, bit 1 RESET (all alarms), bit 2 FAST, bit 3 CLEAR_ERR
 ; EN and FAST are levels, so every write must include them.
-GEnFast:     DW &B0101
+GEn:         DW &B0001
+GEnFast:     DW &B0100
 GResetKeep:  DW &B0111
 GClearKeep:  DW &B1101
 ; GLOBAL CONTROL read: bit 0 EN, bit 1 ANY_RINGING, bit 2 FAST, bit 3 ERROR
