@@ -30,7 +30,7 @@ Start:
     OUT    AC_Alarm6        ; alarm 1 hours/minutes
 
     LOAD   EnMask
-    OUT    AC_AlarmSet      ; enable alarm 1 (all other alarms off)
+    OUT    AC_AlarmSet      ; enable all alarms
 
 	IN     Switches
 	AND    Switch9Mask
