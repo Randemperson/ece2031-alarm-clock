@@ -39,7 +39,7 @@ Start:
     OUT    AC_GCtrl         ; global enable + fast mode
 
 Poll:
-    IN     AC_Time``
+    IN     AC_Time
 	SHIFT  8
 	AND    MinuteMask
 	STORE  MinuteSec
