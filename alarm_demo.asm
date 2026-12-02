@@ -34,10 +34,14 @@ Start:
 
 	IN     Switches
 	AND    Switch9Mask
+
 	LOAD   GEn
+	OUT    AC_GCtrl			; global enable
+
 	JZERO  Poll
+
     LOAD   GEnFast
-    OUT    AC_GCtrl         ; global enable + fast mode
+    OUT    AC_GCtrl         ; fast mode
 
 Poll:
     IN     AC_Time
