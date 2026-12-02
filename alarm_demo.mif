@@ -5,7 +5,7 @@ ADDRESS_RADIX=HEX;
 DATA_RADIX=HEX;
 
 CONTENT BEGIN
-0000: 082D; --     LOAD   Time0659
+0000: 082D; --     LOAD   Time0658
 0001: 9870; --     OUT    AC_Time          ; also resets seconds to 00
 0002: 082E; --     LOAD   Time0700
 0003: 9874; --     OUT    AC_Alarm1        ; alarm 1 hours/minutes
@@ -50,7 +50,7 @@ CONTENT BEGIN
 002A: 1800; --     LOADI  0
 002B: 9801; --     OUT    LEDs
 002C: 582C; --     JUMP   Done
-002D: 0659; -- Time0659:    DW &H0659
+002D: 0658; -- Time0658:    DW &H0658
 002E: 0700; -- Time0700:    DW &H0700
 002F: 0005; -- GEnFast:     DW &B0101
 0030: 0007; -- GResetKeep:  DW &B0111

@@ -8,7 +8,7 @@
 ORG 0
 
 Start:
-    LOAD   Time0659
+    LOAD   Time0658
     OUT    AC_Time          ; also resets seconds to 00
 
     LOAD   Time0700
@@ -75,7 +75,7 @@ Done:
     JUMP   Done
 
 ; Data constants
-Time0659:    DW &H0659
+Time0658:    DW &H0658
 Time0700:    DW &H0700
 
 ; GLOBAL CONTROL (0x072) write: bit 0 EN, bit 1 RESET (all alarms), bit 2 FAST, bit 3 CLEAR_ERR
