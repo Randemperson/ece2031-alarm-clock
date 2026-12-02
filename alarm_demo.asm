@@ -13,17 +13,33 @@ Start:
 
     LOAD   Time0700
     OUT    AC_Alarm1        ; alarm 1 hours/minutes
-    LOADI  0
-    OUT    AC_Alarm1Sec     ; alarm 1 seconds = 00
+	
+	LOAD   Time0705
+    OUT    AC_Alarm2        ; alarm 1 hours/minutes
+	
+	LOAD   Time0714
+    OUT    AC_Alarm3        ; alarm 1 hours/minutes
+	
+	LOAD   Time0727
+    OUT    AC_Alarm4        ; alarm 1 hours/minutes
+	
+	LOAD   Time0731
+    OUT    AC_Alarm5        ; alarm 1 hours/minutes
+	
+	LOAD   Time0800
+    OUT    AC_Alarm6        ; alarm 1 hours/minutes
 
     LOAD   SetEnA1
     OUT    AC_AlarmSet      ; enable alarm 1 (all other alarms off)
 
+	IN     Switches
+	AND    Switch9Mask
+	JZERO  Poll
     LOAD   GEnFast
     OUT    AC_GCtrl         ; global enable + fast mode
 
 Poll:
-    IN     AC_Time
+    IN     AC_Time``
 	SHIFT  8
 	AND    MinuteMask
 	STORE  MinuteSec
@@ -35,8 +51,7 @@ Poll:
 	SHIFT  -8
     OUT    Hex1
 
-    IN     AC_GCtrl         ; read side of Global Control has ANY_RINGING
-    AND    GAnyRinging
+    IN     GAnyRinging        ; read side of Global Control has ANY_RINGING
     JZERO  Poll
 
 Ring:
@@ -52,10 +67,71 @@ Ring:
 	SHIFT  -8
     OUT    Hex1
 	
-    LOAD   AllLEDs
-    OUT    LEDs
+	IN		AC_AlarmSet
+	AND     Alarm1Mask
+	JNZ		Ring1
+	
+	IN		AC_AlarmSet
+	AND     Alarm2Mask
+	JNZ		Ring2
+	
+	IN		AC_AlarmSet
+	AND     Alarm3Mask
+	JNZ		Ring3
+	
+	IN		AC_AlarmSet
+	AND     Alarm4Mask
+	JNZ		Ring4
+	
+	IN		AC_AlarmSet
+	AND     Alarm5Mask
+	JNZ		Ring5
+	
+	IN		AC_AlarmSet
+	AND     Alarm6Mask
+	LOAD	LED5
+	OUT     LEDs
+	JUMP 	WaitForSwitch
+	
+	
+Ring1:
+	LOAD	LED0
+	OUT     LEDs
+	JUMP	Poll
+	
+Ring2:
+	LOAD	LED1
+	OUT     LEDs
+	JUMP	Poll
+	
+Ring3:
+	LOAD	LED2
+	OUT     LEDs
+	JUMP	Poll
+	
+Ring4:
+	LOAD	LED3
+	OUT     LEDs
+	JUMP	Poll
+	
+Ring5:
+	LOAD	LED4
+	OUT     LEDs
+	JUMP	Poll
 
 WaitForSwitch:
+	IN     AC_Time
+	SHIFT  8
+	AND    MinuteMask
+	STORE  MinuteSec
+	IN 	   AC_Sec
+	ADD    MinuteSec
+    OUT    Hex0
+
+    IN     AC_Time
+	SHIFT  -8
+    OUT    Hex1
+	
     IN     Switches
     AND    SwitchMask
     JZERO  WaitForSwitch
@@ -70,13 +146,16 @@ WaitForSwitch:
 
     LOADI  0
     OUT    LEDs
-
-Done:
-    JUMP   Done
+    JUMP   Start
 
 ; Data constants
 Time0658:    DW &H0658
 Time0700:    DW &H0700
+Time0705:    DW &H0705
+Time0714:    DW &H0714
+Time0727:    DW &H0727
+Time0731:    DW &H0731
+Time0800:    DW &H0800
 
 ; GLOBAL CONTROL (0x072) write: bit 0 EN, bit 1 RESET (all alarms), bit 2 FAST, bit 3 CLEAR_ERR
 ; EN and FAST are levels, so every write must include them.
@@ -93,7 +172,20 @@ SetEnA1:     DW &H0001
 ResetA1:     DW &H0002
 EnMask:      DW &H0555      ; all six EN bits
 
-AllLEDs:     DW &B1111111111
+LED0:     DW &B0000000001
+LED1:     DW &B0000000010
+LED2:     DW &B0000000100
+LED3:     DW &B0000001000
+LED4:     DW &B0000010000
+LED5:     DW &B0000100000
+
+Alarm1Mask:  DW &H0002
+Alarm2Mask:  DW &H0008
+Alarm3Mask:  DW &H0020
+Alarm4Mask:  DW &H0080
+Alarm5Mask:  DW &H0200
+Alarm6Mask:  DW &H0800
+Switch9Mask: DW &B1000000000
 SwitchMask:  DW &H0001
 
 MinuteMask:  DW &HFF00
