@@ -32,16 +32,14 @@ Start:
     LOAD   EnMask
     OUT    AC_AlarmSet      ; enable all alarms
 
-	IN     Switches
-	AND    Switch9Mask
-
 	LOAD   GEn
 	OUT    AC_GCtrl			; global enable
 
+	IN     Switches
+	AND    Switch9Mask
 	JZERO  Poll
 
-    LOAD   GEnFast
-    OUT    AC_GCtrl         ; fast mode
+	CALL	EnableFast
 
 Poll:
     IN     AC_Time
@@ -56,7 +54,11 @@ Poll:
 	SHIFT  -8
     OUT    Hex1
 
-    IN     GAnyRinging        ; read side of Global Control has ANY_RINGING
+
+	
+    IN     AC_AlarmSet        ; read side of Global Control has ANY_RINGING
+	AND	   ResetAll
+	XOR	   FinishedAlarms
     JZERO  Poll
 
 Ring:
@@ -92,35 +94,54 @@ Ring:
 	AND     Alarm5Mask
 	JNZ		Ring5
 	
-	IN		AC_AlarmSet
-	AND     Alarm6Mask
-	LOAD	LED5
+	LOAD	LEDs
+	OR		LED5
 	OUT     LEDs
-	JUMP 	WaitForSwitch
+	JUMP	WaitForSwitch
 	
 	
 Ring1:
-	LOAD	LED0
+	IN     AC_AlarmSet        ; read side of Global Control has ANY_RINGING
+	AND	   ResetAll
+	STORE  FinishedAlarms
+	LOAD	LEDs
+	OR      LED0
 	OUT     LEDs
 	JUMP	Poll
 	
 Ring2:
-	LOAD	LED1
+	IN     AC_AlarmSet        ; read side of Global Control has ANY_RINGING
+	AND	   ResetAll
+	STORE  FinishedAlarms
+	LOAD	LEDs
+	OR		LED1
 	OUT     LEDs
 	JUMP	Poll
 	
 Ring3:
-	LOAD	LED2
+	IN     AC_AlarmSet        ; read side of Global Control has ANY_RINGING
+	AND	   ResetAll
+	STORE  FinishedAlarms
+	LOAD 	LEDs
+	OR		LED2
 	OUT     LEDs
 	JUMP	Poll
 	
 Ring4:
-	LOAD	LED3
+	IN     AC_AlarmSet        ; read side of Global Control has ANY_RINGING
+	AND	   ResetAll
+	STORE  FinishedAlarms
+	LOAD 	LEDs
+	OR		LED3
 	OUT     LEDs
 	JUMP	Poll
 	
 Ring5:
-	LOAD	LED4
+	IN     AC_AlarmSet        ; read side of Global Control has ANY_RINGING
+	AND	   ResetAll
+	STORE  FinishedAlarms
+	LOAD 	LEDs
+	OR		LED4
 	OUT     LEDs
 	JUMP	Poll
 
@@ -151,6 +172,11 @@ WaitForSwitch:
     OUT    LEDs
     JUMP   Start
 
+EnableFast:
+	LOAD   GEnFast
+    OUT    AC_GCtrl         ; fast mode
+	RETURN
+
 ; Data constants
 Time0658:    DW &H0658
 Time0700:    DW &H0700
@@ -163,7 +189,7 @@ Time0800:    DW &H0800
 ; GLOBAL CONTROL (0x072) write: bit 0 EN, bit 1 RESET (all alarms), bit 2 FAST, bit 3 CLEAR_ERR
 ; EN and FAST are levels, so every write must include them.
 GEn:         DW &B0001
-GEnFast:     DW &B0100
+GEnFast:     DW &B0101
 GResetKeep:  DW &B0111
 GClearKeep:  DW &B1101
 ; GLOBAL CONTROL read: bit 0 EN, bit 1 ANY_RINGING, bit 2 FAST, bit 3 ERROR
