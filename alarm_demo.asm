@@ -139,9 +139,7 @@ WaitForSwitch:
     ; Reset only alarm 1, keeping every alarm's EN bit as it is.
     ; Reading Alarm Settings gives RINGING in the RESET positions, so mask
     ; down to the EN bits first or every ringing alarm would be reset.
-    IN     AC_AlarmSet
-    AND    EnMask
-    OR     ResetAll
+    LOAD   ResetAll
     OUT    AC_AlarmSet
 
     LOADI  0
@@ -168,7 +166,7 @@ GError:      DW &B1000
 
 ; ALARM SETTINGS (0x073): alarm n uses bit 2(n-1) for EN and bit 2(n-1)+1
 ; for RESET (write) / RINGING (read). All EN bits are levels.
-ResetAll:     DW &H0AAA
+ResetAll:    DW &H0AAA
 EnMask:      DW &H0555      ; all six EN bits
 
 LED0:     DW &B0000000001
