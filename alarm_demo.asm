@@ -1,47 +1,47 @@
 
 ; alarm_demo.asm
 ; SCOMP Alarm Clock Demo
-; Set time to 06:59:00, alarm 1 at 07:00:00
-; Enable alarm 1 and fast mode, poll for ringing
-; Wait for SW0 before resetting the alarm
+; Set time to 22:00:00 and six alarms from 22:05 to 01:30, so the clock
+; rolls over midnight during the demo (alarm 4 is at 00:00:00).
+; SW9 up = fast mode (one minute per second), SW9 down = real time.
+; SW9 is checked all the time, so the speed can be changed while it runs.
+; Each alarm lights its own LED (alarm 1 = LED0 ... alarm 6 = LED5) and the
+; LED stays on. After alarm 6, raise SW0 to reset everything and start again.
 
 ORG 0
 
 Start:
-    LOAD   Time0658
+    LOADI  0
+    STORE  LedState         ; no LEDs lit yet
+    STORE  FinishedAlarms   ; no alarm has rung yet
+
+    LOAD   Time2200
     OUT    AC_Time          ; also resets seconds to 00
 
-    LOAD   Time0700
+    LOAD   Time2205
     OUT    AC_Alarm1        ; alarm 1 hours/minutes
 	
-	LOAD   Time0705
+	LOAD   Time2240
     OUT    AC_Alarm2        ; alarm 1 hours/minutes
 	
-	LOAD   Time0714
+	LOAD   Time2320
     OUT    AC_Alarm3        ; alarm 1 hours/minutes
 	
-	LOAD   Time0727
+	LOAD   Time0000
     OUT    AC_Alarm4        ; alarm 1 hours/minutes
 	
-	LOAD   Time0731
+	LOAD   Time0040
     OUT    AC_Alarm5        ; alarm 1 hours/minutes
 	
-	LOAD   Time0800
+	LOAD   Time0130
     OUT    AC_Alarm6        ; alarm 1 hours/minutes
 
     LOAD   EnMask
     OUT    AC_AlarmSet      ; enable all alarms
 
-	LOAD   GEn
-	OUT    AC_GCtrl			; global enable
-
-	IN     Switches
-	AND    Switch9Mask
-	JZERO  Poll
-
-	CALL	EnableFast
-
 Poll:
+	CALL   SetSpeed         ; global enable, and fast or real time from SW9
+
     IN     AC_Time
 	SHIFT  8
 	AND    MinuteMask
@@ -54,9 +54,9 @@ Poll:
 	SHIFT  -8
     OUT    Hex1
 
-
-	
-    IN     AC_AlarmSet        ; read side of Global Control has ANY_RINGING
+    ; The RINGING bits of Alarm Settings, compared with what we saw last time.
+    ; Any change (an alarm starting or stopping) sends us to Ring.
+    IN     AC_AlarmSet
 	AND	   ResetAll
 	XOR	   FinishedAlarms
     JZERO  Poll
@@ -94,58 +94,78 @@ Ring:
 	AND     Alarm5Mask
 	JNZ		Ring5
 	
-	LOAD	LEDs
+	IN		AC_AlarmSet
+	AND     Alarm6Mask
+	JNZ		Ring6
+	
+	; Nothing is ringing, so the change was an alarm stopping (60 s timeout).
+	; Remember the new state and keep polling. The LEDs stay as they are.
+	IN     AC_AlarmSet
+	AND	   ResetAll
+	STORE  FinishedAlarms
+	JUMP	Poll
+	
+Ring6:
+	LOAD	LedState
 	OR		LED5
+	STORE   LedState
 	OUT     LEDs
 	JUMP	WaitForSwitch
 	
 	
 Ring1:
-	IN     AC_AlarmSet        ; read side of Global Control has ANY_RINGING
+	IN     AC_AlarmSet
 	AND	   ResetAll
 	STORE  FinishedAlarms
-	LOAD	LEDs
+	LOAD	LedState
 	OR      LED0
+	STORE   LedState
 	OUT     LEDs
 	JUMP	Poll
 	
 Ring2:
-	IN     AC_AlarmSet        ; read side of Global Control has ANY_RINGING
+	IN     AC_AlarmSet
 	AND	   ResetAll
 	STORE  FinishedAlarms
-	LOAD	LEDs
+	LOAD	LedState
 	OR		LED1
+	STORE   LedState
 	OUT     LEDs
 	JUMP	Poll
 	
 Ring3:
-	IN     AC_AlarmSet        ; read side of Global Control has ANY_RINGING
+	IN     AC_AlarmSet
 	AND	   ResetAll
 	STORE  FinishedAlarms
-	LOAD 	LEDs
+	LOAD	LedState
 	OR		LED2
+	STORE   LedState
 	OUT     LEDs
 	JUMP	Poll
 	
 Ring4:
-	IN     AC_AlarmSet        ; read side of Global Control has ANY_RINGING
+	IN     AC_AlarmSet
 	AND	   ResetAll
 	STORE  FinishedAlarms
-	LOAD 	LEDs
+	LOAD	LedState
 	OR		LED3
+	STORE   LedState
 	OUT     LEDs
 	JUMP	Poll
 	
 Ring5:
-	IN     AC_AlarmSet        ; read side of Global Control has ANY_RINGING
+	IN     AC_AlarmSet
 	AND	   ResetAll
 	STORE  FinishedAlarms
-	LOAD 	LEDs
+	LOAD	LedState
 	OR		LED4
+	STORE   LedState
 	OUT     LEDs
 	JUMP	Poll
 
 WaitForSwitch:
+	CALL   SetSpeed         ; SW9 still works while waiting for SW0
+
 	IN     AC_Time
 	SHIFT  8
 	AND    MinuteMask
@@ -172,19 +192,28 @@ WaitForSwitch:
     OUT    LEDs
     JUMP   Start
 
-EnableFast:
+; Set the clock speed from SW9. Called on every pass of the polling loops.
+; EN and FAST are levels, so each write to Global Control carries both.
+SetSpeed:
+	IN     Switches
+	AND    Switch9Mask
+	JZERO  SetSlow
 	LOAD   GEnFast
-    OUT    AC_GCtrl         ; fast mode
+	OUT    AC_GCtrl         ; SW9 up: global enable + fast mode
+	RETURN
+SetSlow:
+	LOAD   GEn
+	OUT    AC_GCtrl         ; SW9 down: global enable, real-time speed
 	RETURN
 
 ; Data constants
-Time0658:    DW &H0658
-Time0700:    DW &H0700
-Time0705:    DW &H0705
-Time0714:    DW &H0714
-Time0727:    DW &H0727
-Time0731:    DW &H0731
-Time0800:    DW &H0800
+Time2200:    DW &H2200
+Time2205:    DW &H2205
+Time2240:    DW &H2240
+Time2320:    DW &H2320
+Time0000:    DW &H0000
+Time0040:    DW &H0040
+Time0130:    DW &H0130
 
 ; GLOBAL CONTROL (0x072) write: bit 0 EN, bit 1 RESET (all alarms), bit 2 FAST, bit 3 CLEAR_ERR
 ; EN and FAST are levels, so every write must include them.
@@ -219,6 +248,10 @@ SwitchMask:  DW &H0001
 
 MinuteMask:  DW &HFF00
 MinuteSec:   DW &H0000
+
+; Program state
+LedState:       DW 0       ; LED pattern currently shown (LEDs is an IO address, so it cannot be LOADed)
+FinishedAlarms: DW 0       ; RINGING bits of Alarm Settings as last seen
 
 ; Standard SCOMP I/O
 Switches:    EQU 000

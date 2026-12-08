@@ -5,132 +5,177 @@ ADDRESS_RADIX=HEX;
 DATA_RADIX=HEX;
 
 CONTENT BEGIN
-0000: 0860; --     LOAD   Time0658
-0001: 9870; --     OUT    AC_Time          ; also resets seconds to 00
-0002: 0861; --     LOAD   Time0700
-0003: 9874; --     OUT    AC_Alarm1        ; alarm 1 hours/minutes
-0004: 0862; -- 	LOAD   Time0705
-0005: 9876; --     OUT    AC_Alarm2        ; alarm 1 hours/minutes
-0006: 0863; -- 	LOAD   Time0714
-0007: 9878; --     OUT    AC_Alarm3        ; alarm 1 hours/minutes
-0008: 0864; -- 	LOAD   Time0727
-0009: 987A; --     OUT    AC_Alarm4        ; alarm 1 hours/minutes
-000A: 0865; -- 	LOAD   Time0731
-000B: 987C; --     OUT    AC_Alarm5        ; alarm 1 hours/minutes
-000C: 0866; -- 	LOAD   Time0800
-000D: 987E; --     OUT    AC_Alarm6        ; alarm 1 hours/minutes
-000E: 086D; --     LOAD   EnMask
-000F: 9873; --     OUT    AC_AlarmSet      ; enable all alarms
-0010: 9000; -- 	IN     Switches
-0011: 387A; -- 	AND    Switch9Mask
-0012: 7015; -- 	JZERO  Poll
-0013: 0867; --     LOAD   GEnFast
-0014: 9872; --     OUT    AC_GCtrl         ; global enable + fast mode
-0015: 9070; --     IN     AC_Time
-0016: 5008; -- 	SHIFT  8
-0017: 387C; -- 	AND    MinuteMask
-0018: 107D; -- 	STORE  MinuteSec
-0019: 9071; -- 	IN 	   AC_Sec
-001A: 207D; -- 	ADD    MinuteSec
-001B: 9804; --     OUT    Hex0
-001C: 9070; --     IN     AC_Time
-001D: 5018; -- 	SHIFT  -8
-001E: 9805; --     OUT    Hex1
-001F: 906A; --     IN     GAnyRinging        ; read side of Global Control has ANY_RINGING
-0020: 7015; --     JZERO  Poll
-0021: 9070; -- 	IN     AC_Time
-0022: 5008; -- 	SHIFT  8
-0023: 387C; -- 	AND    MinuteMask
-0024: 107D; -- 	STORE  MinuteSec
-0025: 9071; -- 	IN 	   AC_Sec
-0026: 207D; -- 	ADD    MinuteSec
-0027: 9804; --     OUT    Hex0
-0028: 9070; --     IN     AC_Time
-0029: 5018; -- 	SHIFT  -8
-002A: 9805; --     OUT    Hex1
-002B: 9073; -- 	IN		AC_AlarmSet
-002C: 3874; -- 	AND     Alarm1Mask
-002D: 783F; -- 	JNZ		Ring1
-002E: 9073; -- 	IN		AC_AlarmSet
-002F: 3875; -- 	AND     Alarm2Mask
-0030: 7842; -- 	JNZ		Ring2
-0031: 9073; -- 	IN		AC_AlarmSet
-0032: 3876; -- 	AND     Alarm3Mask
-0033: 7845; -- 	JNZ		Ring3
-0034: 9073; -- 	IN		AC_AlarmSet
-0035: 3877; -- 	AND     Alarm4Mask
-0036: 7848; -- 	JNZ		Ring4
-0037: 9073; -- 	IN		AC_AlarmSet
-0038: 3878; -- 	AND     Alarm5Mask
-0039: 784B; -- 	JNZ		Ring5
-003A: 9073; -- 	IN		AC_AlarmSet
-003B: 3879; -- 	AND     Alarm6Mask
-003C: 0873; -- 	LOAD	LED5
-003D: 9801; -- 	OUT     LEDs
-003E: 584E; -- 	JUMP 	WaitForSwitch
-003F: 086E; -- 	LOAD	LED0
-0040: 9801; -- 	OUT     LEDs
-0041: 5815; -- 	JUMP	Poll
-0042: 086F; -- 	LOAD	LED1
-0043: 9801; -- 	OUT     LEDs
-0044: 5815; -- 	JUMP	Poll
-0045: 0870; -- 	LOAD	LED2
-0046: 9801; -- 	OUT     LEDs
-0047: 5815; -- 	JUMP	Poll
-0048: 0871; -- 	LOAD	LED3
-0049: 9801; -- 	OUT     LEDs
-004A: 5815; -- 	JUMP	Poll
-004B: 0872; -- 	LOAD	LED4
-004C: 9801; -- 	OUT     LEDs
-004D: 5815; -- 	JUMP	Poll
-004E: 9070; -- 	IN     AC_Time
-004F: 5008; -- 	SHIFT  8
-0050: 387C; -- 	AND    MinuteMask
-0051: 107D; -- 	STORE  MinuteSec
-0052: 9071; -- 	IN 	   AC_Sec
-0053: 207D; -- 	ADD    MinuteSec
-0054: 9804; --     OUT    Hex0
-0055: 9070; --     IN     AC_Time
-0056: 5018; -- 	SHIFT  -8
-0057: 9805; --     OUT    Hex1
-0058: 9000; --     IN     Switches
-0059: 387B; --     AND    SwitchMask
-005A: 704E; --     JZERO  WaitForSwitch
-005B: 086C; --     LOAD   ResetAll
-005C: 9873; --     OUT    AC_AlarmSet
-005D: 1800; --     LOADI  0
-005E: 9801; --     OUT    LEDs
-005F: 5800; --     JUMP   Start
-0060: 0658; -- Time0658:    DW &amp;H0658
-0061: 0700; -- Time0700:    DW &amp;H0700
-0062: 0705; -- Time0705:    DW &amp;H0705
-0063: 0714; -- Time0714:    DW &amp;H0714
-0064: 0727; -- Time0727:    DW &amp;H0727
-0065: 0731; -- Time0731:    DW &amp;H0731
-0066: 0800; -- Time0800:    DW &amp;H0800
-0067: 0005; -- GEnFast:     DW &amp;B0101
-0068: 0007; -- GResetKeep:  DW &amp;B0111
-0069: 000D; -- GClearKeep:  DW &amp;B1101
-006A: 0002; -- GAnyRinging: DW &amp;B0010
-006B: 0008; -- GError:      DW &amp;B1000
-006C: 0AAA; -- ResetAll:    DW &amp;H0AAA
-006D: 0555; -- EnMask:      DW &amp;H0555      ; all six EN bits
-006E: 0001; -- LED0:     DW &amp;B0000000001
-006F: 0002; -- LED1:     DW &amp;B0000000010
-0070: 0004; -- LED2:     DW &amp;B0000000100
-0071: 0008; -- LED3:     DW &amp;B0000001000
-0072: 0010; -- LED4:     DW &amp;B0000010000
-0073: 0020; -- LED5:     DW &amp;B0000100000
-0074: 0002; -- Alarm1Mask:  DW &amp;H0002
-0075: 0008; -- Alarm2Mask:  DW &amp;H0008
-0076: 0020; -- Alarm3Mask:  DW &amp;H0020
-0077: 0080; -- Alarm4Mask:  DW &amp;H0080
-0078: 0200; -- Alarm5Mask:  DW &amp;H0200
-0079: 0800; -- Alarm6Mask:  DW &amp;H0800
-007A: 0200; -- Switch9Mask: DW &amp;B1000000000
-007B: 0001; -- SwitchMask:  DW &amp;H0001
-007C: FF00; -- MinuteMask:  DW &amp;HFF00
-007D: 0000; -- MinuteSec:   DW &amp;H0000
-[007E..07FF] : 0000; -- [empty memory]
+0000: 1800; --     LOADI  0
+0001: 10AA; --     STORE  LedState         ; no LEDs lit yet
+0002: 10AB; --     STORE  FinishedAlarms   ; no alarm has rung yet
+0003: 088B; --     LOAD   Time2200
+0004: 9870; --     OUT    AC_Time          ; also resets seconds to 00
+0005: 088C; --     LOAD   Time2205
+0006: 9874; --     OUT    AC_Alarm1        ; alarm 1 hours/minutes
+0007: 088D; -- 	LOAD   Time2240
+0008: 9876; --     OUT    AC_Alarm2        ; alarm 1 hours/minutes
+0009: 088E; -- 	LOAD   Time2320
+000A: 9878; --     OUT    AC_Alarm3        ; alarm 1 hours/minutes
+000B: 088F; -- 	LOAD   Time0000
+000C: 987A; --     OUT    AC_Alarm4        ; alarm 1 hours/minutes
+000D: 0890; -- 	LOAD   Time0040
+000E: 987C; --     OUT    AC_Alarm5        ; alarm 1 hours/minutes
+000F: 0891; -- 	LOAD   Time0130
+0010: 987E; --     OUT    AC_Alarm6        ; alarm 1 hours/minutes
+0011: 0899; --     LOAD   EnMask
+0012: 9873; --     OUT    AC_AlarmSet      ; enable all alarms
+0013: 8082; -- 	CALL   SetSpeed         ; global enable, and fast or real time from SW9
+0014: 9070; --     IN     AC_Time
+0015: 5008; -- 	SHIFT  8
+0016: 38A8; -- 	AND    MinuteMask
+0017: 10A9; -- 	STORE  MinuteSec
+0018: 9071; -- 	IN 	   AC_Sec
+0019: 20A9; -- 	ADD    MinuteSec
+001A: 9804; --     OUT    Hex0
+001B: 9070; --     IN     AC_Time
+001C: 5018; -- 	SHIFT  -8
+001D: 9805; --     OUT    Hex1
+001E: 9073; --     IN     AC_AlarmSet
+001F: 3898; -- 	AND	   ResetAll
+0020: 48AB; -- 	XOR	   FinishedAlarms
+0021: 7013; --     JZERO  Poll
+0022: 9070; -- 	IN     AC_Time
+0023: 5008; -- 	SHIFT  8
+0024: 38A8; -- 	AND    MinuteMask
+0025: 10A9; -- 	STORE  MinuteSec
+0026: 9071; -- 	IN 	   AC_Sec
+0027: 20A9; -- 	ADD    MinuteSec
+0028: 9804; --     OUT    Hex0
+0029: 9070; --     IN     AC_Time
+002A: 5018; -- 	SHIFT  -8
+002B: 9805; --     OUT    Hex1
+002C: 9073; -- 	IN		AC_AlarmSet
+002D: 38A0; -- 	AND     Alarm1Mask
+002E: 7847; -- 	JNZ		Ring1
+002F: 9073; -- 	IN		AC_AlarmSet
+0030: 38A1; -- 	AND     Alarm2Mask
+0031: 784F; -- 	JNZ		Ring2
+0032: 9073; -- 	IN		AC_AlarmSet
+0033: 38A2; -- 	AND     Alarm3Mask
+0034: 7857; -- 	JNZ		Ring3
+0035: 9073; -- 	IN		AC_AlarmSet
+0036: 38A3; -- 	AND     Alarm4Mask
+0037: 785F; -- 	JNZ		Ring4
+0038: 9073; -- 	IN		AC_AlarmSet
+0039: 38A4; -- 	AND     Alarm5Mask
+003A: 7867; -- 	JNZ		Ring5
+003B: 9073; -- 	IN		AC_AlarmSet
+003C: 38A5; -- 	AND     Alarm6Mask
+003D: 7842; -- 	JNZ		Ring6
+003E: 9073; -- 	IN     AC_AlarmSet
+003F: 3898; -- 	AND	   ResetAll
+0040: 10AB; -- 	STORE  FinishedAlarms
+0041: 5813; -- 	JUMP	Poll
+0042: 08AA; -- 	LOAD	LedState
+0043: 409F; -- 	OR		LED5
+0044: 10AA; -- 	STORE   LedState
+0045: 9801; -- 	OUT     LEDs
+0046: 586F; -- 	JUMP	WaitForSwitch
+0047: 9073; -- 	IN     AC_AlarmSet
+0048: 3898; -- 	AND	   ResetAll
+0049: 10AB; -- 	STORE  FinishedAlarms
+004A: 08AA; -- 	LOAD	LedState
+004B: 409A; -- 	OR      LED0
+004C: 10AA; -- 	STORE   LedState
+004D: 9801; -- 	OUT     LEDs
+004E: 5813; -- 	JUMP	Poll
+004F: 9073; -- 	IN     AC_AlarmSet
+0050: 3898; -- 	AND	   ResetAll
+0051: 10AB; -- 	STORE  FinishedAlarms
+0052: 08AA; -- 	LOAD	LedState
+0053: 409B; -- 	OR		LED1
+0054: 10AA; -- 	STORE   LedState
+0055: 9801; -- 	OUT     LEDs
+0056: 5813; -- 	JUMP	Poll
+0057: 9073; -- 	IN     AC_AlarmSet
+0058: 3898; -- 	AND	   ResetAll
+0059: 10AB; -- 	STORE  FinishedAlarms
+005A: 08AA; -- 	LOAD	LedState
+005B: 409C; -- 	OR		LED2
+005C: 10AA; -- 	STORE   LedState
+005D: 9801; -- 	OUT     LEDs
+005E: 5813; -- 	JUMP	Poll
+005F: 9073; -- 	IN     AC_AlarmSet
+0060: 3898; -- 	AND	   ResetAll
+0061: 10AB; -- 	STORE  FinishedAlarms
+0062: 08AA; -- 	LOAD	LedState
+0063: 409D; -- 	OR		LED3
+0064: 10AA; -- 	STORE   LedState
+0065: 9801; -- 	OUT     LEDs
+0066: 5813; -- 	JUMP	Poll
+0067: 9073; -- 	IN     AC_AlarmSet
+0068: 3898; -- 	AND	   ResetAll
+0069: 10AB; -- 	STORE  FinishedAlarms
+006A: 08AA; -- 	LOAD	LedState
+006B: 409E; -- 	OR		LED4
+006C: 10AA; -- 	STORE   LedState
+006D: 9801; -- 	OUT     LEDs
+006E: 5813; -- 	JUMP	Poll
+006F: 8082; -- 	CALL   SetSpeed         ; SW9 still works while waiting for SW0
+0070: 9070; -- 	IN     AC_Time
+0071: 5008; -- 	SHIFT  8
+0072: 38A8; -- 	AND    MinuteMask
+0073: 10A9; -- 	STORE  MinuteSec
+0074: 9071; -- 	IN 	   AC_Sec
+0075: 20A9; -- 	ADD    MinuteSec
+0076: 9804; --     OUT    Hex0
+0077: 9070; --     IN     AC_Time
+0078: 5018; -- 	SHIFT  -8
+0079: 9805; --     OUT    Hex1
+007A: 9000; --     IN     Switches
+007B: 38A7; --     AND    SwitchMask
+007C: 706F; --     JZERO  WaitForSwitch
+007D: 0898; --     LOAD   ResetAll
+007E: 9873; --     OUT    AC_AlarmSet
+007F: 1800; --     LOADI  0
+0080: 9801; --     OUT    LEDs
+0081: 5800; --     JUMP   Start
+0082: 9000; -- 	IN     Switches
+0083: 38A6; -- 	AND    Switch9Mask
+0084: 7088; -- 	JZERO  SetSlow
+0085: 0893; -- 	LOAD   GEnFast
+0086: 9872; -- 	OUT    AC_GCtrl         ; SW9 up: global enable + fast mode
+0087: 8800; -- 	RETURN
+0088: 0892; -- 	LOAD   GEn
+0089: 9872; -- 	OUT    AC_GCtrl         ; SW9 down: global enable, real-time speed
+008A: 8800; -- 	RETURN
+008B: 2200; -- Time2200:    DW &H2200
+008C: 2205; -- Time2205:    DW &H2205
+008D: 2240; -- Time2240:    DW &H2240
+008E: 2320; -- Time2320:    DW &H2320
+008F: 0000; -- Time0000:    DW &H0000
+0090: 0040; -- Time0040:    DW &H0040
+0091: 0130; -- Time0130:    DW &H0130
+0092: 0001; -- GEn:         DW &B0001
+0093: 0005; -- GEnFast:     DW &B0101
+0094: 0007; -- GResetKeep:  DW &B0111
+0095: 000D; -- GClearKeep:  DW &B1101
+0096: 0002; -- GAnyRinging: DW &B0010
+0097: 0008; -- GError:      DW &B1000
+0098: 0AAA; -- ResetAll:    DW &H0AAA
+0099: 0555; -- EnMask:      DW &H0555      ; all six EN bits
+009A: 0001; -- LED0:     DW &B0000000001
+009B: 0002; -- LED1:     DW &B0000000010
+009C: 0004; -- LED2:     DW &B0000000100
+009D: 0008; -- LED3:     DW &B0000001000
+009E: 0010; -- LED4:     DW &B0000010000
+009F: 0020; -- LED5:     DW &B0000100000
+00A0: 0002; -- Alarm1Mask:  DW &H0002
+00A1: 0008; -- Alarm2Mask:  DW &H0008
+00A2: 0020; -- Alarm3Mask:  DW &H0020
+00A3: 0080; -- Alarm4Mask:  DW &H0080
+00A4: 0200; -- Alarm5Mask:  DW &H0200
+00A5: 0800; -- Alarm6Mask:  DW &H0800
+00A6: 0200; -- Switch9Mask: DW &B1000000000
+00A7: 0001; -- SwitchMask:  DW &H0001
+00A8: FF00; -- MinuteMask:  DW &HFF00
+00A9: 0000; -- MinuteSec:   DW &H0000
+00AA: 0000; -- LedState:       DW 0       ; LED pattern currently shown (LEDs is an IO address, so it cannot be LOADed)
+00AB: 0000; -- FinishedAlarms: DW 0       ; RINGING bits of Alarm Settings as last seen
+[00AC..07FF] : 0000; -- [empty memory]
 END;
-
